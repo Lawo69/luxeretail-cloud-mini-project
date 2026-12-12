@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: luxeretail-inventory-service
+  profiles:
+    default: local
+
+server:
+  port: 8081
+
+inventory:
+  aws:
+    table-name: ${INVENTORY_TABLE_NAME:g29-luxeretail-inventory}
+    region: ${AWS_REGION:us-east-1}
