@@ -13,7 +13,7 @@ import software.amazon.awssdk.services.ssm.SsmClient;
 public class SsmConfig {
 
     @Bean
-    SsmClient ssmClient(@Value("${inventory.aws.region:us-east-1}") String region) {
+    SsmClient ssmClient(@Value("${inventory.aws.region:ap-southeast-1}") String region) {
         return SsmClient.builder()
                 .region(Region.of(region))
                 .credentialsProvider(DefaultCredentialsProvider.builder().build())

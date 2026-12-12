@@ -10,7 +10,7 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 
 public final class WorkerConfiguration {
 
-    private static final String DEFAULT_REGION = "us-east-1";
+    private static final String DEFAULT_REGION = "ap-southeast-1";
     private static final String DEFAULT_ORDERS_TABLE = "g29-luxeretail-orders";
 
     private WorkerConfiguration() {

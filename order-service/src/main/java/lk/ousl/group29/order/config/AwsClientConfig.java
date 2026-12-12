@@ -14,7 +14,7 @@ import software.amazon.awssdk.services.sqs.SqsClient;
 public class AwsClientConfig {
 
     @Bean
-    DynamoDbClient dynamoDbClient(@Value("${order.aws.region:us-east-1}") String region) {
+    DynamoDbClient dynamoDbClient(@Value("${order.aws.region:ap-southeast-1}") String region) {
         return DynamoDbClient.builder()
                 .region(Region.of(region))
                 .credentialsProvider(DefaultCredentialsProvider.builder().build())
@@ -22,7 +22,7 @@ public class AwsClientConfig {
     }
 
     @Bean
-    SqsClient sqsClient(@Value("${order.aws.region:us-east-1}") String region) {
+    SqsClient sqsClient(@Value("${order.aws.region:ap-southeast-1}") String region) {
         return SqsClient.builder()
                 .region(Region.of(region))
                 .credentialsProvider(DefaultCredentialsProvider.builder().build())

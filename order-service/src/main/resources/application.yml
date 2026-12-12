@@ -14,4 +14,4 @@ order:
     inventory-table: ${INVENTORY_TABLE_NAME:g29-luxeretail-inventory}
     orders-table: ${ORDERS_TABLE_NAME:g29-luxeretail-orders}
     queue-url: ${ORDER_QUEUE_URL:}
-    region: ${AWS_REGION:us-east-1}
+    region: ${AWS_REGION:ap-southeast-1}

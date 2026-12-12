@@ -13,7 +13,7 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 public class DynamoDbConfig {
 
     @Bean
-    DynamoDbClient dynamoDbClient(@Value("${inventory.aws.region:us-east-1}") String region) {
+    DynamoDbClient dynamoDbClient(@Value("${inventory.aws.region:ap-southeast-1}") String region) {
         return DynamoDbClient.builder()
                 .region(Region.of(region))
                 .credentialsProvider(DefaultCredentialsProvider.builder().build())

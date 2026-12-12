@@ -4,6 +4,8 @@
 
 The Java implementation is ready for a controlled non-production deployment. The application does not create AWS resources. Mendis must apply the API Gateway, Lambda, DynamoDB, SQS, EventBridge (if selected), IAM, and monitoring configuration described here.
 
+Deployment region: Asia Pacific (Singapore), `ap-southeast-1`. All referenced AWS resources must be created or configured in that region.
+
 One external value remains to be confirmed before deployment: the security team must provide the exact non-production SSM SecureString parameter path for `DEMO_SECURE_PARAMETER_NAME` and, if a customer-managed KMS key is used, its key ARN. Do not put the decrypted parameter value in an environment variable, response, or log.
 
 ## Runtime, handlers, and artifacts
@@ -21,7 +23,7 @@ The `*-aws.jar` files are the shaded Lambda artifacts. Do not deploy the Spring 
 
 ## Environment variables
 
-Do not configure `AWS_REGION`; Lambda supplies it.
+Do not configure `AWS_REGION`; Lambda supplies `ap-southeast-1` when each function is deployed in Singapore. Application configuration uses that runtime value first and falls back to `ap-southeast-1` for non-Lambda execution.
 
 Inventory function:
 
