@@ -73,7 +73,7 @@ Optional recovery function:
 Inventory table:
 
 - Partition key: `productId` (String).
-- Attributes: `name` (String), `price` (Number), `stock` (Number).
+- Attributes: `productName` (String), `price` (Number), `availableStock` (Number).
 - Stock reservation is a conditional update inside the same DynamoDB transaction that creates the order. The condition prevents stock dropping below the requested quantity under concurrent requests.
 
 Orders table:
