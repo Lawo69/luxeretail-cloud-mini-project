@@ -40,6 +40,7 @@ Resources:
     Properties:
       Name: g29-luxeretail-api
       StageName: dev
+      OpenApiVersion: '3.0.1'
       EndpointConfiguration: REGIONAL
       SecurityPolicy: SecurityPolicy_TLS13_1_2_2021_06
       EndpointAccessMode: BASIC
