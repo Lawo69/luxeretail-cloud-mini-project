@@ -4,7 +4,7 @@ FROM eclipse-temurin:21-jre
 USER root
 
 RUN apt-get update \
-    && apt-get install -y --only-upgrade \
+    && apt-get install -y --no-install-recommends --only-upgrade \
         libc-bin \
         libc-gconv-modules-extra \
         libc6 \
