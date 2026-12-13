@@ -41,6 +41,8 @@ Resources:
       Name: g29-luxeretail-api
       StageName: dev
       EndpointConfiguration: REGIONAL
+      SecurityPolicy: SecurityPolicy_TLS13_1_2_2021_06
+      EndpointAccessMode: BASIC
       Auth:
         DefaultAuthorizer: AWS_IAM
         InvokeRole: NONE
