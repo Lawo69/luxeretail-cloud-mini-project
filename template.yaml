@@ -1,0 +1,160 @@
+
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: LuxeRetail Cloud Mini Project - Group 29
+
+Parameters:
+  InventoryTableName:
+    Type: String
+
+  OrdersTableName:
+    Type: String
+
+  OrderQueueUrl:
+    Type: String
+
+  OrderQueueArn:
+    Type: String
+
+  SecureParameterName:
+    Type: String
+
+Globals:
+  Function:
+    Runtime: java21
+    Architectures:
+      - x86_64
+    MemorySize: 1024
+    Timeout: 30
+    AutoPublishAlias: live
+    Tags:
+      Project: LuxeRetail
+      Group: '29'
+      Environment: Development
+      Course: EEI6369
+
+Resources:
+
+  LuxeRetailApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: g29-luxeretail-api
+      StageName: dev
+      EndpointConfiguration: REGIONAL
+      Auth:
+        DefaultAuthorizer: AWS_IAM
+      MethodSettings:
+        - ResourcePath: '/*'
+          HttpMethod: '*'
+          MetricsEnabled: true
+          ThrottlingRateLimit: 10
+          ThrottlingBurstLimit: 20
+
+  InventoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: g29-luxeretail-inventory-function
+      CodeUri: inventory-service/target/inventory-service-1.0.0-SNAPSHOT-aws.jar
+      Handler: lk.ousl.group29.inventory.handler.InventoryLambdaHandler::handleRequest
+      Role: arn:aws:iam::582764973328:role/g29-desilva-lambda-execution-role
+      Environment:
+        Variables:
+          SPRING_PROFILES_ACTIVE: aws
+          INVENTORY_TABLE_NAME: !Ref InventoryTableName
+          DEMO_SECURE_PARAMETER_NAME: !Ref SecureParameterName
+      Events:
+        GetProducts:
+          Type: Api
+          Properties:
+            RestApiId: !Ref LuxeRetailApi
+            Path: /api/products
+            Method: get
+
+        GetProduct:
+          Type: Api
+          Properties:
+            RestApiId: !Ref LuxeRetailApi
+            Path: /api/products/{id}
+            Method: get
+
+        CreateProduct:
+          Type: Api
+          Properties:
+            RestApiId: !Ref LuxeRetailApi
+            Path: /api/products
+            Method: post
+
+        InventoryHealth:
+          Type: Api
+          Properties:
+            RestApiId: !Ref LuxeRetailApi
+            Path: /api/inventory/health
+            Method: get
+
+  OrderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: g29-luxeretail-order-function
+      CodeUri: order-service/target/order-service-1.0.0-SNAPSHOT-aws.jar
+      Handler: lk.ousl.group29.order.handler.OrderLambdaHandler::handleRequest
+      Role: arn:aws:iam::582764973328:role/g29-luxeretail-order-execution-role
+      Environment:
+        Variables:
+          SPRING_PROFILES_ACTIVE: aws
+          INVENTORY_TABLE_NAME: !Ref InventoryTableName
+          ORDERS_TABLE_NAME: !Ref OrdersTableName
+          ORDER_QUEUE_URL: !Ref OrderQueueUrl
+      Events:
+        CreateOrder:
+          Type: Api
+          Properties:
+            RestApiId: !Ref LuxeRetailApi
+            Path: /api/orders
+            Method: post
+
+        GetOrder:
+          Type: Api
+          Properties:
+            RestApiId: !Ref LuxeRetailApi
+            Path: /api/orders/{id}
+            Method: get
+
+        OrderHealth:
+          Type: Api
+          Properties:
+            RestApiId: !Ref LuxeRetailApi
+            Path: /api/orders/health
+            Method: get
+
+  WorkerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: g29-luxeretail-worker-function
+      CodeUri: order-worker/target/order-worker-1.0.0-SNAPSHOT-aws.jar
+      Handler: lk.ousl.group29.worker.handler.OrderWorkerHandler::handleRequest
+      Role: arn:aws:iam::582764973328:role/g29-luxeretail-worker-execution-role
+      Environment:
+        Variables:
+          ORDERS_TABLE_NAME: !Ref OrdersTableName
+      Events:
+        OrderQueueEvent:
+          Type: SQS
+          Properties:
+            Queue: !Ref OrderQueueArn
+            BatchSize: 10
+            FunctionResponseTypes:
+              - ReportBatchItemFailures
+
+Outputs:
+  ApiUrl:
+    Description: LuxeRetail REST API endpoint
+    Value: !Sub 'https://${LuxeRetailApi}.execute-api.${AWS::Region}.amazonaws.com/dev'
+
+  InventoryFunctionName:
+    Value: !Ref InventoryFunction
+
+  OrderFunctionName:
+    Value: !Ref OrderFunction
+
+  WorkerFunctionName:
+    Value: !Ref WorkerFunction

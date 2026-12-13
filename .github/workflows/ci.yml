@@ -19,12 +19,12 @@ jobs:
 
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Set up Java 21
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'temurin'
           java-version: '21'
@@ -32,6 +32,12 @@ jobs:
 
       - name: Build and test with Maven
         run: mvn -B clean verify
+
+      - name: Set up AWS SAM
+        uses: aws-actions/setup-sam@341eee193f458fa5aae5d52c94b0c5cf3a1c5a52 # v3
+
+      - name: Validate SAM template
+        run: sam validate --lint --template-file template.yaml --region ap-southeast-1
 
       - name: SonarCloud analysis
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -43,3 +49,134 @@ jobs:
             -Dsonar.organization=alphy47 \
             -Dsonar.host.url=https://sonarcloud.io \
             -Dsonar.qualitygate.wait=true
+
+      - name: OWASP Dependency Check
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: |
+          mvn -B org.owasp:dependency-check-maven:13.0.0:aggregate \
+            -DnvdApiKeyEnvironmentVariable=NVD_API_KEY \
+            -DfailBuildOnCVSS=7 \
+            -Dformat=HTML \
+            -DdataDirectory=target/dependency-check-data
+
+      - name: Upload OWASP report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: owasp-dependency-check-report
+          path: target/dependency-check-report.html
+
+
+  docker-and-trivy:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        module:
+          - inventory-service
+          - order-service
+          - order-worker
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+
+      - name: Build Maven module
+        run: mvn -B clean package -pl ${{ matrix.module }} -am
+
+      - name: Build Docker image
+        run: |
+          docker build --pull --no-cache -t ${{ matrix.module }}:latest ./${{ matrix.module }}
+          docker images
+
+      - name: Trivy vulnerability scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: '${{ matrix.module }}:latest'
+          format: 'table'
+          exit-code: '1'
+          severity: 'HIGH,CRITICAL'
+
+  deploy-to-aws:
+    needs:
+      - build-and-test
+      - docker-and-trivy
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ENABLED == 'true'
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    concurrency:
+      group: luxeretail-aws-deployment
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+
+      - name: Package Lambda artifacts
+        run: mvn -B clean verify
+
+      - name: Set up AWS SAM
+        uses: aws-actions/setup-sam@341eee193f458fa5aae5d52c94b0c5cf3a1c5a52 # v3
+
+      - name: Validate SAM template
+        run: sam validate --lint --region ap-southeast-1
+
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: arn:aws:iam::582764973328:role/g29-luxeretail-github-deployment-role
+          aws-region: ap-southeast-1
+
+      - name: Verify AWS authentication
+        run: aws sts get-caller-identity
+
+      - name: Deploy application using SAM
+        env:
+          SECURE_PARAMETER_NAME: ${{ vars.SECURE_PARAMETER_NAME }}
+        run: |
+          test -n "$SECURE_PARAMETER_NAME" || exit 1
+
+          sam deploy \
+            --template-file template.yaml \
+            --stack-name g29-luxeretail-stack \
+            --region ap-southeast-1 \
+            --s3-bucket g29-luxeretail-artifacts-582764973328 \
+            --s3-prefix deployments/ \
+            --no-confirm-changeset \
+            --no-fail-on-empty-changeset \
+            --parameter-overrides \
+              InventoryTableName=g29-luxeretail-inventory \
+              OrdersTableName=g29-luxeretail-orders \
+              OrderQueueUrl=https://sqs.ap-southeast-1.amazonaws.com/582764973328/g29-luxeretail-orders-queue \
+              OrderQueueArn=arn:aws:sqs:ap-southeast-1:582764973328:g29-luxeretail-orders-queue \
+              SecureParameterName="$SECURE_PARAMETER_NAME"
+
+      - name: Display deployment outputs
+        run: |
+          aws cloudformation describe-stacks \
+            --stack-name g29-luxeretail-stack \
+            --region ap-southeast-1 \
+            --query "Stacks[0].Outputs" \
+            --output table
