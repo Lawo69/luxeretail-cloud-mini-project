@@ -33,6 +33,12 @@ jobs:
       - name: Build and test with Maven
         run: mvn -B clean verify
 
+      - name: Set up AWS SAM
+        uses: aws-actions/setup-sam@v3
+
+      - name: Validate SAM template
+        run: sam validate --lint --template-file template.yaml --region ap-southeast-1
+
       - name: SonarCloud analysis
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
