@@ -33,6 +33,7 @@
         <httpcore5.version>5.4.4</httpcore5.version>
         <tomcat.version>10.1.61</tomcat.version>
         <log4j2.version>2.26.1</log4j2.version>
+        <jackson-bom.version>2.21.7</jackson-bom.version>
     </properties>
 
     <modules>
