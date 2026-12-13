@@ -4,7 +4,7 @@ name: LuxeRetail CI Pipeline
 on:
   push:
     branches:
-      - feature/devsecops
+      - 'feature/**'
       - main
   pull_request:
     branches:
