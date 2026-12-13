@@ -145,7 +145,7 @@ Resources:
           Properties:
             Queue: !Ref OrderQueueArn
             BatchSize: 10
-            Enabled: false
+            Enabled: true
             FunctionResponseTypes:
               - ReportBatchItemFailures
 
