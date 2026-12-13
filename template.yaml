@@ -43,6 +43,7 @@ Resources:
       EndpointConfiguration: REGIONAL
       Auth:
         DefaultAuthorizer: AWS_IAM
+        InvokeRole: NONE
       MethodSettings:
         - ResourcePath: '/*'
           HttpMethod: '*'
