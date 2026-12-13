@@ -89,7 +89,7 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build -t ${{ matrix.module }}:latest ./${{ matrix.module }}
+          docker build --pull --no-cache -t ${{ matrix.module }}:latest ./${{ matrix.module }}
           docker images
 
       - name: Trivy vulnerability scan
