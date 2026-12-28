@@ -48,11 +48,12 @@
         </dependencies>
     </dependencyManagement>
 
-    <modules>
-        <module>inventory-service</module>
-        <module>order-service</module>
-        <module>order-worker</module>
-    </modules>
+<modules>
+    <module>inventory-service</module>
+    <module>order-service</module>
+    <module>order-worker</module>
+    <module>customer-service</module>
+</modules>
 
     <build>
         <plugins>

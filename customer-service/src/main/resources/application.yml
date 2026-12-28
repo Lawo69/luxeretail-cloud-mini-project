@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: luxeretail-customer-service
+  profiles:
+    default: local
+
+server:
+  port: 8083
+
+customer:
+  aws:
+    table-name: ${CUSTOMER_TABLE_NAME:g29-luxeretail-customers}
+    region: ${AWS_REGION:ap-southeast-1}
