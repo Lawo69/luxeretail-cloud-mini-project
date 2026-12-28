@@ -40,7 +40,7 @@ jobs:
         run: sam validate --lint --template-file template.yaml --region ap-southeast-1
 
       - name: SonarCloud analysis
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'pull_request'
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
