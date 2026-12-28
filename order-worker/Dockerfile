@@ -12,6 +12,9 @@ RUN apt-get update \
         passwd \
     && rm -rf /var/lib/apt/lists/*
 
+# Remove unused vulnerable service manager
+RUN rm -f /usr/bin/pebble
+
 WORKDIR /app
 
 COPY target/*-aws.jar app.jar
