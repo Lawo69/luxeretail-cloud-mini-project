@@ -1,4 +1,3 @@
-
 FROM eclipse-temurin:21-jre
 
 USER root
@@ -9,6 +8,8 @@ RUN apt-get update \
         libc-gconv-modules-extra \
         libc6 \
         locales \
+        login.defs \
+        passwd \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
