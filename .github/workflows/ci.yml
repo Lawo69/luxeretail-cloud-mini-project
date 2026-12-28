@@ -78,6 +78,7 @@ jobs:
           - order-service
           - order-worker
           - customer-service
+          - shipping-service
 
     steps:
       - name: Checkout source code

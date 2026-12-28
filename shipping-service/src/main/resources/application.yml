@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: luxeretail-shipping-service
+
+server:
+  port: 8084

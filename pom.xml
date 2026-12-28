@@ -53,6 +53,7 @@
     <module>order-service</module>
     <module>order-worker</module>
     <module>customer-service</module>
+    <module>shipping-service</module>
 </modules>
 
     <build>
